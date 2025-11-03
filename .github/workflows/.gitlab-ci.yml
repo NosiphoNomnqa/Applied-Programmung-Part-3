@@ -1,0 +1,49 @@
+image: mcr.microsoft.com/dotnet/sdk:8.0
+
+stages:
+  - build
+  - test
+  - deploy
+
+variables:
+  PROJECT_NAME: "AAPRPOEPART2"
+  NUGET_PATH: "$CI_PROJECT_DIR/.nuget"
+
+before_script:
+  - dotnet restore
+
+build:
+  stage: build
+  script:
+    - dotnet build --configuration Release --no-restore
+  artifacts:
+    paths:
+      - bin/Release/net8.0/publish/
+    expire_in: 1 week
+
+test:
+  stage: test
+  script:
+    - dotnet test --verbosity normal --no-build --configuration Release
+
+publish:
+  stage: build
+  script:
+    - dotnet publish -c Release -o bin/Release/net8.0/publish
+  artifacts:
+    paths:
+      - bin/Release/net8.0/publish/
+    expire_in: 1 week
+
+deploy:
+  stage: deploy
+  image: ubuntu:latest
+  dependencies:
+    - publish
+  script:
+    - apt-get update -qy
+    - apt-get install -y ruby-dev
+    - gem install dpl
+    - dpl --provider=azure_web_apps --app=your-app-name --username=$AZURE_DEPLOY_USERNAME --password=$AZURE_DEPLOY_PASSWORD
+  only:
+    - main

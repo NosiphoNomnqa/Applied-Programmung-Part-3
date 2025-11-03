@@ -1,0 +1,32 @@
+﻿{
+    "Simulation": {
+        "RampUp": 30,
+        "SteadyState": 300,
+        "RampDown": 30
+    },
+    "Target": {
+        "BaseUrl": "https://localhost:7000",
+        "Scenarios": [
+            {
+                "Name": "HighTrafficScenario",
+                "Weight": 1,
+                "Requests": [
+                    {
+                        "Method": "GET",
+                        "Url": "/",
+                        "Headers": {
+                            "Accept": "text/html"
+                        }
+                    },
+                    {
+                        "Method": "GET",
+                        "Url": "/Donation",
+                        "Headers": {
+                            "Accept": "text/html"
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+}
